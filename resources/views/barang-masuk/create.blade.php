@@ -7,7 +7,7 @@
             <span aria-hidden="true">&times;</span>
           </button>
         </div>
-        <form enctype="multipart/form-data">
+        <form id="form_tambah_barang_masuk" enctype="multipart/form-data">
           <div class="modal-body">
 
             <div class="row">
@@ -35,7 +35,7 @@
                 <div class="form-group">
                   <label>Pilih Barang</label>
                     <select class="js-example-basic-single" name="nama_barang" id="nama_barang" style="width: 100%">
-                      <option selected>Pilih Barang</option>
+                      <option value="" disabled selected>Pilih Barang</option>
                       @foreach ($barangs as $barang)
                         <option value="{{ $barang->nama_barang }}">{{ $barang->nama_barang }}</option>
                       @endforeach
@@ -59,13 +59,16 @@
           </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-secondary" data-dismiss="modal">Keluar</button>
-          <button type="button" class="btn btn-primary" id="store">Tambah</button>
+          <button type="submit" class="btn btn-primary" id="store">Tambah</button>
         </div>
         </form>
       </div>
     </div>
   </div>
 </div>
+
+
+
 
 
 

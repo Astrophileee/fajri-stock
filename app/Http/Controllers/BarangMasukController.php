@@ -7,6 +7,7 @@ use App\Models\Supplier;
 use App\Models\BarangMasuk;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Validator;
 
 class BarangMasukController extends Controller
@@ -45,13 +46,18 @@ class BarangMasukController extends Controller
      */
     public function store(Request $request)
     {
+        $request->merge([
+            'nama_barang' => trim((string) $request->nama_barang),
+        ]);
+
         $validator = Validator::make($request->all(), [
             'tanggal_masuk'     => 'required',
-            'nama_barang'       => 'required',
+            'nama_barang'       => 'required|exists:barangs,nama_barang',
             'jumlah_masuk'      => 'required'
         ],[
             'tanggal_masuk.required'    => 'Pilih Barang Terlebih Dahulu !',
             'nama_barang.required'      => 'Form Nama Barang Wajib Di Isi !',
+            'nama_barang.exists'        => 'Barang tidak ditemukan !',
             'jumlah_masuk.required'     => 'Form Jumlah Stok Masuk Wajib Di Isi !'
         ]);
 
@@ -60,19 +66,23 @@ class BarangMasukController extends Controller
             return response()->json($validator->errors(), 422);
         }
 
-        $supplierId = $this->resolveSupplierId();
+        $namaBarang = $request->nama_barang;
+        $payload = [
+            'tanggal_masuk'  => $request->tanggal_masuk,
+            'nama_barang'    => $namaBarang,
+            'jumlah_masuk'   => $request->jumlah_masuk,
+            'kode_transaksi' => $request->kode_transaksi,
+            'user_id'        => auth()->user()->id
+        ];
 
-        $barangMasuk = BarangMasuk::create([
-            'tanggal_masuk'     => $request->tanggal_masuk,
-            'nama_barang'       => $request->nama_barang,
-            'jumlah_masuk'      => $request->jumlah_masuk,
-            'supplier_id'       => $supplierId,
-            'kode_transaksi'    => $request->kode_transaksi,
-            'user_id'           => auth()->user()->id
-        ]); 
+        if (Schema::hasColumn('barang_masuks', 'supplier_id') && Schema::hasTable('suppliers')) {
+            $payload['supplier_id'] = $this->resolveSupplierId();
+        }
+
+        $barangMasuk = BarangMasuk::create($payload);
 
         if ($barangMasuk) {
-            $barang = Barang::where('nama_barang', $request->nama_barang)->first();
+            $barang = Barang::where('nama_barang', $namaBarang)->first();
             if ($barang) {
                 $barang->stok += $request->jumlah_masuk;
                 $barang->save();
@@ -165,3 +175,8 @@ class BarangMasukController extends Controller
         return $supplier->id;
     }
 }
+
+
+
+
+

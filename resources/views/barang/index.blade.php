@@ -88,7 +88,7 @@
             $('#modal_tambah_barang').modal('show');
         });
 
-        $('body').on('click', '#store', function(e) {
+        $('body').on('submit', '#form_tambah_barang', function(e) {
             e.preventDefault();
 
             let gambar = $('#gambar')[0].files[0];
@@ -492,3 +492,4 @@
         }
     </script>
 @endsection
+

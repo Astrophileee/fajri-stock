@@ -49,7 +49,7 @@
                 <td>{{ $index + 1 }}</td>
                 <td>{{ $barang->kode_barang }}</td>
                 <td>{{ $barang->nama_barang }}</td>
-                <td>{{ $barang->stok}}  {{ $barang->satuan->satuan }}</td>
+                <td>{{ $barang->stok}}  {{ $barang->satuan }}</td>
             </tr>
             @endforeach
         </tbody>

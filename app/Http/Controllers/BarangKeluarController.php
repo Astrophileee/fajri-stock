@@ -7,6 +7,7 @@ use App\Models\Customer;
 use App\Models\BarangKeluar;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Validator;
 
 class BarangKeluarController extends Controller
@@ -54,7 +55,12 @@ class BarangKeluarController extends Controller
                 function ($attribute, $value, $fail) use ($request) {
                     $nama_barang = $request->nama_barang;
                     $barang = Barang::where('nama_barang', $nama_barang)->first();
-        
+
+                    if (!$barang) {
+                        $fail("Barang tidak ditemukan !");
+                        return;
+                    }
+
                     if ($value > $barang->stok) {
                         $fail("Stok Tidak Cukup !");
                     }
@@ -70,17 +76,19 @@ class BarangKeluarController extends Controller
             return response()->json($validator->errors(), 422);
         }
 
-        $customerId = $this->resolveCustomerId();
+        $payload = [
+            'tanggal_keluar'  => $request->tanggal_keluar,
+            'nama_barang'     => $request->nama_barang,
+            'jumlah_keluar'   => $request->jumlah_keluar,
+            'kode_transaksi'  => $request->kode_transaksi,
+            'user_id'         => auth()->user()->id
+        ];
 
+        if (Schema::hasColumn('barang_keluars', 'customer_id') && Schema::hasTable('customers')) {
+            $payload['customer_id'] = $this->resolveCustomerId();
+        }
 
-        $barangKeluar = BarangKeluar::create([
-            'tanggal_keluar'    => $request->tanggal_keluar,
-            'nama_barang'       => $request->nama_barang,
-            'jumlah_keluar'     => $request->jumlah_keluar,
-            'customer_id'       => $customerId,
-            'kode_transaksi'    => $request->kode_transaksi,
-            'user_id'           => auth()->user()->id
-        ]); 
+        $barangKeluar = BarangKeluar::create($payload);
 
         if ($barangKeluar) {
             $barang = Barang::where('nama_barang', $request->nama_barang)->first();
@@ -203,3 +211,7 @@ class BarangKeluarController extends Controller
         return $customer->id;
     }
 }
+
+
+
+

@@ -45,12 +45,18 @@
                 $('.js-example-basic-single').select2();
 
                 $('#nama_barang').on('change', function() {
-                    var selectedOption = $(this).find('option:selected');
-                    var nama_barang = selectedOption.text();
+                    var nama_barang = ($(this).val() || '').trim();
+
+                    if (!nama_barang) {
+                        $('#stok').val('');
+                        $('#satuan').val('');
+                        return;
+                    }
 
                     $.ajax({
                         url: '/api/barang-masuk',
                         type: 'GET',
+                        dataType: 'json',
                         data: {
                             nama_barang: nama_barang,
                         },
@@ -62,6 +68,10 @@
                                 $('#stok').val('');
                                 $('#satuan').val('');
                             }
+                        },
+                        error: function() {
+                            $('#stok').val('');
+                            $('#satuan').val('');
                         },
                     });
                 });
@@ -126,7 +136,7 @@
             $('#kode_transaksi').val(generateKodeTransaksi());
         });
 
-        $('#store').click(function(e) {
+        $('body').on('submit', '#form_tambah_barang_masuk', function(e) {
             e.preventDefault();
 
             let kode_transaksi = $('#kode_transaksi').val();
@@ -320,3 +330,4 @@
         document.getElementById('tanggal_masuk').value = formattedDate;
     </script>
 @endsection
+

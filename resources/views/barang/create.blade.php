@@ -7,7 +7,7 @@
             <span aria-hidden="true">&times;</span>
           </button>
         </div>
-        <form enctype="multipart/form-data">
+        <form id="form_tambah_barang" enctype="multipart/form-data">
           <div class="modal-body">
             <div class="row">
               <div class="col-md-6">
@@ -54,12 +54,15 @@
         </div>
         <div class="modal-footer bg-whitesmoke br">
           <button type="button" class="btn btn-secondary" data-dismiss="modal">Keluar</button>
-          <button type="button" class="btn btn-primary" id="store">Tambah</button>
+          <button type="submit" class="btn btn-primary" id="store">Tambah</button>
         </div>
         </form>
       </div>
     </div>
   </div>
 </div>
+
+
+
 
 
